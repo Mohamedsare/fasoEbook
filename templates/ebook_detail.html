@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ ebook.title }} - fasoEbook{% endblock %}
+
+{% block content %}
+<section class="ebook-detail">
+    <div class="container">
+        <div class="ebook-detail-content">
+            <div class="ebook-detail-cover">
+                {% if ebook.cover %}
+                    <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }}">
+                {% else %}
+                    <div class="ebook-placeholder-large">📖</div>
+                {% endif %}
+            </div>
+            <div class="ebook-detail-info">
+                <h1>{{ ebook.title }}</h1>
+                <div class="ebook-meta">
+                    <span class="ebook-pages">{{ ebook.pages }} pages</span>
+                    <span class="ebook-format">PDF</span>
+                </div>
+                <div class="ebook-price-large">{{ ebook.get_price_display }}</div>
+                <div class="ebook-description">
+                    <h3>Description</h3>
+                    <p>{{ ebook.description|linebreaks }}</p>
+                </div>
+                <div class="ebook-actions">
+                    <a href="{% url 'orders:add_to_cart' ebook.id %}" class="btn btn-primary btn-large add-to-cart-btn">
+                        <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                    </a>
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'orders:checkout' ebook.slug %}" style="display: inline-block; margin-left: 1rem;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary btn-large">Acheter maintenant</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

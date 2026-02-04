@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Commande réussie - fasoEbook{% endblock %}
+
+{% block content %}
+<section class="success">
+    <div class="container">
+        <div class="success-content">
+            <div class="success-icon">✓</div>
+            <h1>Commande confirmée !</h1>
+            <p class="success-message">Merci pour votre achat. Votre ebook est maintenant disponible au téléchargement.</p>
+            
+            {% if order %}
+                <div class="success-details">
+                    <div class="success-ebook">
+                        {% if order.ebook.cover %}
+                            <img src="{{ order.ebook.cover.url }}" alt="{{ order.ebook.title }}">
+                        {% endif %}
+                        <div>
+                            <h3>{{ order.ebook.title }}</h3>
+                            <p>Commande #{{ order.id }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if order.is_paid %}
+                    <div class="success-actions">
+                        <a href="{% url 'orders:download' order.id %}" class="btn btn-primary btn-large">Télécharger l'ebook</a>
+                        <a href="{% url 'ebooks:shop' %}" class="btn btn-secondary">Continuer mes achats</a>
+                    </div>
+                {% else %}
+                    <div class="success-warning">
+                        <p>Votre commande est en attente de paiement. Vous recevrez un email de confirmation une fois le paiement validé.</p>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

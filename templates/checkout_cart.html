@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paiement - Panier - fasoEbook{% endblock %}
+
+{% block content %}
+<section class="checkout">
+    <div class="container">
+        <div class="checkout-content">
+            <div class="checkout-summary">
+                <h2>Résumé de votre commande</h2>
+                <div class="checkout-items">
+                    {% for item in cart_items %}
+                        <div class="checkout-item">
+                            {% if item.ebook.cover %}
+                                <img src="{{ item.ebook.cover.url }}" alt="{{ item.title }}" class="checkout-cover-small">
+                            {% endif %}
+                            <div class="checkout-item-info">
+                                <h4>{{ item.title }}</h4>
+                                <p>Quantité: {{ item.quantity }} × {{ item.price|floatformat:0 }} CFA</p>
+                            </div>
+                            <div class="checkout-item-price">{{ item.subtotal|floatformat:0 }} CFA</div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="checkout-total">
+                    <strong>Total: {{ total|floatformat:0 }} CFA</strong>
+                </div>
+            </div>
+            
+            <div class="checkout-form">
+                <h2>Méthode de paiement</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="payment-methods">
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="wave" required>
+                            <span class="payment-label">
+                                <strong>Wave</strong>
+                                <small>Paiement mobile sécurisé</small>
+                            </span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="orange_money" required>
+                            <span class="payment-label">
+                                <strong>Orange Money</strong>
+                                <small>Paiement mobile sécurisé</small>
+                            </span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="moov_money" required>
+                            <span class="payment-label">
+                                <strong>Moov Money</strong>
+                                <small>Paiement mobile sécurisé</small>
+                            </span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="cash" required>
+                            <span class="payment-label">
+                                <strong>Espèces</strong>
+                                <small>Paiement en espèces (développement)</small>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="checkout-actions">
+                        <a href="{% url 'orders:cart' %}" class="btn btn-secondary">Retour au panier</a>
+                        <button type="submit" class="btn btn-primary">Valider la commande</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

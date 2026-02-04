@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes commandes - fasoEbook{% endblock %}
+
+{% block content %}
+<section class="my-orders">
+    <div class="container">
+        <h1 class="page-title">Mes commandes</h1>
+        {% if orders %}
+            <div class="orders-list">
+                {% for order in orders %}
+                    <div class="order-card">
+                        <div class="order-header">
+                            <h3>Commande #{{ order.id }}</h3>
+                            <span class="order-status {% if order.is_paid %}paid{% else %}pending{% endif %}">
+                                {% if order.is_paid %}Payé{% else %}En attente{% endif %}
+                            </span>
+                        </div>
+                        <div class="order-content">
+                            <div class="order-ebook">
+                                {% if order.ebook.cover %}
+                                    <img src="{{ order.ebook.cover.url }}" alt="{{ order.ebook.title }}">
+                                {% endif %}
+                                <div>
+                                    <h4>{{ order.ebook.title }}</h4>
+                                    <p>{{ order.get_price_display }} - {{ order.get_payment_method_display }}</p>
+                                    <p class="order-date">{{ order.created_at|date:"d/m/Y à H:i" }}</p>
+                                </div>
+                            </div>
+                            {% if order.is_paid %}
+                                <div class="order-actions">
+                                    <a href="{% url 'orders:download' order.id %}" class="btn btn-primary">Télécharger</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-orders">
+                <p>Vous n'avez pas encore de commandes.</p>
+                <a href="{% url 'ebooks:shop' %}" class="btn btn-primary">Découvrir la boutique</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

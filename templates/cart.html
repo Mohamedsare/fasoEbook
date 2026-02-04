@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Panier - fasoEbook{% endblock %}
+
+{% block content %}
+<section class="cart">
+    <div class="container">
+        <h1 class="page-title">Mon panier</h1>
+        
+        {% if cart_items %}
+            <div class="cart-content">
+                <div class="cart-items">
+                    {% for item in cart_items %}
+                        <div class="cart-item">
+                            <div class="cart-item-cover">
+                                {% if item.ebook.cover %}
+                                    <img src="{{ item.ebook.cover.url }}" alt="{{ item.title }}">
+                                {% else %}
+                                    <div class="ebook-placeholder">📖</div>
+                                {% endif %}
+                            </div>
+                            <div class="cart-item-info">
+                                <h3><a href="{% url 'ebooks:detail' item.ebook.slug %}">{{ item.title }}</a></h3>
+                                <p class="cart-item-price">{{ item.subtotal|floatformat:0 }} CFA</p>
+                                <p class="cart-item-quantity">Quantité: {{ item.quantity }}</p>
+                            </div>
+                            <div class="cart-item-actions">
+                                <a href="{% url 'orders:remove_from_cart' item.slug %}" class="btn-remove">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="cart-summary">
+                    <div class="cart-total">
+                        <h3>Résumé</h3>
+                        <div class="total-line">
+                            <span>Total:</span>
+                            <strong>{{ total|floatformat:0 }} CFA</strong>
+                        </div>
+                        <a href="{% url 'orders:clear_cart' %}" class="btn btn-secondary">Vider le panier</a>
+                        <a href="{% url 'ebooks:shop' %}" class="btn btn-secondary">Continuer mes achats</a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'orders:checkout_cart' %}" class="btn btn-primary btn-large" style="margin-top: 1rem; display: block; text-align: center;">Passer la commande</a>
+                        {% else %}
+                            <a href="{% url 'users:login' %}?next={% url 'orders:cart' %}" class="btn btn-primary btn-large" style="margin-top: 1rem; display: block; text-align: center;">Se connecter pour commander</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="cart-empty">
+                <i class="fas fa-shopping-cart" style="font-size: 4rem; color: var(--color-text-secondary); margin-bottom: 1rem;"></i>
+                <p>Votre panier est vide.</p>
+                <a href="{% url 'ebooks:shop' %}" class="btn btn-primary">Découvrir la boutique</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

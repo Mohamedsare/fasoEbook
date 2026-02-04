@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">Le savoir africain, accessible à tous.</h1>
+            <p class="hero-subtitle">Découvrez une collection unique d'ebooks écrits par et pour les Africains francophones.</p>
+            <a href="{% url 'ebooks:shop' %}" class="btn btn-primary">Explorer la boutique</a>
+        </div>
+    </div>
+</section>
+
+<!-- Avantages Section -->
+<section class="advantages">
+    <div class="container">
+        <h2 class="section-title">Pourquoi choisir fasoEbook ?</h2>
+        <div class="advantages-grid">
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </div>
+                <h3>Contenu de qualité</h3>
+                <p>Des ebooks soigneusement sélectionnés pour enrichir vos connaissances.</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+                <h3>Prix accessibles</h3>
+                <p>Des tarifs adaptés au marché africain, en francs CFA.</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                    </svg>
+                </div>
+                <h3>Paiement mobile</h3>
+                <p>Payez facilement avec Wave, Orange Money ou Moov Money.</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <h3>Téléchargement instantané</h3>
+                <p>Accédez à vos ebooks immédiatement après paiement.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ebooks Populaires Section -->
+<section class="popular-ebooks">
+    <div class="container">
+        <h2 class="section-title">Ebooks populaires</h2>
+        <div class="ebooks-grid">
+            {% for ebook in popular_ebooks %}
+                <div class="ebook-card">
+                    <a href="{% url 'ebooks:detail' ebook.slug %}">
+                        <div class="ebook-cover">
+                            {% if ebook.cover %}
+                                <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }}">
+                            {% else %}
+                                <div class="ebook-placeholder">📖</div>
+                            {% endif %}
+                        </div>
+                        <div class="ebook-info">
+                            <h3>{{ ebook.title }}</h3>
+                            <p class="ebook-price">{{ ebook.get_price_display }}</p>
+                        </div>
+                    </a>
+                </div>
+            {% empty %}
+                <p class="no-ebooks">Aucun ebook disponible pour le moment.</p>
+            {% endfor %}
+        </div>
+        {% if popular_ebooks %}
+            <div class="text-center" style="margin-top: 2rem;">
+                <a href="{% url 'ebooks:shop' %}" class="btn btn-secondary">Voir tous les ebooks</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
