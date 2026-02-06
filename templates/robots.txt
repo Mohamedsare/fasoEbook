@@ -1,0 +1,25 @@
+# robots.txt pour fasoEbook - Ebook Burkina Faso | Livres numériques Afrique
+# Permet aux moteurs de recherche d'indexer le site tout en protégeant les zones sensibles
+
+User-agent: *
+Allow: /
+Allow: /boutique/
+Allow: /categorie/
+Allow: /ebook/
+Allow: /contact/
+Allow: /faq/
+
+# Bloquer les zones sensibles
+Disallow: /admin/
+Disallow: /media/ebooks/files/
+Disallow: /checkout/
+Disallow: /panier/
+Disallow: /connexion/
+Disallow: /inscription/
+Disallow: /profil/
+Disallow: /mes-commandes/
+Disallow: /temoignage/
+Disallow: /newsletter/
+
+# Sitemap
+Sitemap: https://fasoebook.com/sitemap.xml

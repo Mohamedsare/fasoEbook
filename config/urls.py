@@ -22,12 +22,23 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # Core URLs (home, contact, faq) - doivent être en premier
     path("", include("core.urls")),
+    # Autres URLs
     path("", include("ebooks.urls")),
     path("", include("orders.urls")),
     path("", include("users.urls")),
 ]
 
 # Servir les fichiers média en développement
+# ATTENTION: Les fichiers PDF sont servis via une vue sécurisée dans core.urls
+# pour vérifier les permissions avant de servir le fichier
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    # Servir les fichiers média sauf les PDFs (qui sont gérés par core.views.serve_media_pdf)
+    from django.views.static import serve
+    from django.urls import re_path
+    
+    # Servir les fichiers non-PDF directement
+    urlpatterns += [
+        re_path(r'^media/(?P<path>.*\.(?!pdf$)[^.]+)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    ]

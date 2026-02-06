@@ -30,38 +30,28 @@
             
             <div class="checkout-form">
                 <h2>Méthode de paiement</h2>
+                <div class="payment-instructions">
+                    <div class="payment-info-box">
+                        <h3><i class="fas fa-mobile-alt"></i> Orange Money</h3>
+                        <p class="payment-number">
+                            <strong>Numéro Orange Money :</strong>
+                            <a href="tel:+22664712044" class="orange-money-link">+226 64 71 20 44</a>
+                        </p>
+                        <div class="payment-steps">
+                            <p><strong>Instructions de paiement :</strong></p>
+                            <ol>
+                                <li>Effectuez un transfert Orange Money au numéro <strong>+226 64 71 20 44</strong></li>
+                                <li>Montant à transférer : <strong>{{ total|floatformat:0 }} CFA</strong></li>
+                                <li>Validez votre commande ci-dessous</li>
+                                <li>Votre paiement sera vérifié manuellement sous 24h</li>
+                                <li>Vous recevrez un email de confirmation une fois le paiement validé</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
                 <form method="post">
                     {% csrf_token %}
-                    <div class="payment-methods">
-                        <label class="payment-option">
-                            <input type="radio" name="payment_method" value="wave" required>
-                            <span class="payment-label">
-                                <strong>Wave</strong>
-                                <small>Paiement mobile sécurisé</small>
-                            </span>
-                        </label>
-                        <label class="payment-option">
-                            <input type="radio" name="payment_method" value="orange_money" required>
-                            <span class="payment-label">
-                                <strong>Orange Money</strong>
-                                <small>Paiement mobile sécurisé</small>
-                            </span>
-                        </label>
-                        <label class="payment-option">
-                            <input type="radio" name="payment_method" value="moov_money" required>
-                            <span class="payment-label">
-                                <strong>Moov Money</strong>
-                                <small>Paiement mobile sécurisé</small>
-                            </span>
-                        </label>
-                        <label class="payment-option">
-                            <input type="radio" name="payment_method" value="cash" required>
-                            <span class="payment-label">
-                                <strong>Espèces</strong>
-                                <small>Paiement en espèces (développement)</small>
-                            </span>
-                        </label>
-                    </div>
+                    <input type="hidden" name="payment_method" value="orange_money">
                     <div class="checkout-actions">
                         <a href="{% url 'orders:cart' %}" class="btn btn-secondary">Retour au panier</a>
                         <button type="submit" class="btn btn-primary">Valider la commande</button>

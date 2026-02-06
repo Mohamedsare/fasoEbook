@@ -123,26 +123,44 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         
-        // Fermer le menu quand on clique sur un lien
-        const navLinks = navMenu.querySelectorAll('a');
+        // Fermer le menu quand on clique sur un lien (sauf le toggle du compte)
+        const navLinks = navMenu.querySelectorAll('a:not(#account-toggle)');
         navLinks.forEach(link => {
             link.addEventListener('click', function() {
-                navMenu.classList.remove('active');
-                const icon = mobileMenuToggle.querySelector('i');
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
+                // Ne pas fermer si c'est un lien du dropdown du compte
+                if (!this.closest('.account-menu')) {
+                    navMenu.classList.remove('active');
+                    const icon = mobileMenuToggle.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
             });
         });
+        
+        // Fermer le menu quand on clique sur un lien du dropdown du compte
+        if (accountDropdown) {
+            const accountMenuLinks = accountDropdown.querySelectorAll('.account-menu a');
+            accountMenuLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    accountDropdown.classList.remove('active');
+                    navMenu.classList.remove('active');
+                    const icon = mobileMenuToggle.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                });
+            });
+        }
     }
 
     // ============================================
     // Smooth scroll absolu
     // ============================================
-    // Smooth scroll pour tous les liens d'ancrage
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    // Smooth scroll pour tous les liens d'ancrage (uniquement les ancres, pas les liens normaux)
+    document.querySelectorAll('a[href^="#"]:not(.footer-link)').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
-            if (href !== '#' && href.length > 1) {
+            // Ne traiter que les vraies ancres (commençant par # suivi d'un caractère)
+            if (href !== '#' && href.length > 1 && href.startsWith('#')) {
                 e.preventDefault();
                 const target = document.querySelector(href);
                 if (target) {
@@ -153,8 +171,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     });
                 }
             }
+            // Ne pas empêcher le comportement par défaut pour les autres liens
         });
     });
+    
 
     // ============================================
     // Scroll animations (fade-in, slide-in)
@@ -437,6 +457,215 @@ document.addEventListener('DOMContentLoaded', function() {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // ============================================
+    // FAQ Accordion
+    // ============================================
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        if (question) {
+            question.addEventListener('click', function() {
+                const isActive = item.classList.contains('active');
+                
+                // Fermer tous les autres items
+                faqItems.forEach(otherItem => {
+                    if (otherItem !== item) {
+                        otherItem.classList.remove('active');
+                    }
+                });
+                
+                // Toggle l'item actuel
+                if (isActive) {
+                    item.classList.remove('active');
+                } else {
+                    item.classList.add('active');
+                }
+            });
+        }
+    });
+
+    // ============================================
+    // Testimonials Carousel
+    // ============================================
+    const testimonialsCarousel = document.querySelector('.testimonials-carousel');
+    if (testimonialsCarousel) {
+        const slides = testimonialsCarousel.querySelectorAll('.testimonial-slide');
+        const prevBtn = testimonialsCarousel.querySelector('.carousel-prev');
+        const nextBtn = testimonialsCarousel.querySelector('.carousel-next');
+        const indicators = testimonialsCarousel.querySelectorAll('.carousel-indicator');
+        
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+        
+        function showSlide(index) {
+            // S'assurer que l'index est dans les limites
+            if (index < 0) {
+                currentSlide = totalSlides - 1;
+            } else if (index >= totalSlides) {
+                currentSlide = 0;
+            } else {
+                currentSlide = index;
+            }
+            
+            // Mettre à jour les slides
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+            
+            // Mettre à jour les indicateurs
+            indicators.forEach((indicator, i) => {
+                indicator.classList.remove('active');
+                if (i === currentSlide) {
+                    indicator.classList.add('active');
+                }
+            });
+        }
+        
+        // Navigation précédent
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function() {
+                showSlide(currentSlide - 1);
+            });
+        }
+        
+        // Navigation suivant
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function() {
+                showSlide(currentSlide + 1);
+            });
+        }
+        
+        // Navigation par indicateurs
+        indicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', function() {
+                showSlide(index);
+            });
+        });
+        
+        // Auto-play optionnel (désactivé par défaut, peut être activé)
+        // let autoPlayInterval = setInterval(() => {
+        //     showSlide(currentSlide + 1);
+        // }, 5000);
+        
+        // Pause auto-play au survol
+        // testimonialsCarousel.addEventListener('mouseenter', () => {
+        //     clearInterval(autoPlayInterval);
+        // });
+        
+        // Reprendre auto-play quand on quitte
+        // testimonialsCarousel.addEventListener('mouseleave', () => {
+        //     autoPlayInterval = setInterval(() => {
+        //         showSlide(currentSlide + 1);
+        //     }, 5000);
+        // });
+    }
+
+    // ============================================
+    // Testimonial Modal
+    // ============================================
+    const testimonialModal = document.getElementById('testimonial-modal');
+    const openTestimonialBtn = document.getElementById('open-testimonial-modal');
+    const closeTestimonialBtn = document.getElementById('close-testimonial-modal');
+    
+    if (openTestimonialBtn && testimonialModal) {
+        openTestimonialBtn.addEventListener('click', function() {
+            testimonialModal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Empêcher le scroll du body
+        });
+    }
+    
+    if (closeTestimonialBtn && testimonialModal) {
+        closeTestimonialBtn.addEventListener('click', function() {
+            testimonialModal.classList.remove('active');
+            document.body.style.overflow = ''; // Réactiver le scroll
+        });
+    }
+    
+    // Fermer la modal en cliquant en dehors
+    if (testimonialModal) {
+        testimonialModal.addEventListener('click', function(e) {
+            if (e.target === testimonialModal) {
+                testimonialModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    }
+    
+    // Fermer la modal avec la touche Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && testimonialModal && testimonialModal.classList.contains('active')) {
+            testimonialModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+    
+    // Rating stars interaction
+    const ratingStars = document.querySelectorAll('.rating-star');
+    ratingStars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = this.dataset.rating;
+            const radio = document.getElementById(`rating-${rating}`);
+            if (radio) {
+                radio.checked = true;
+            }
+        });
+    });
+    
+    // File upload preview
+    const photoInput = document.getElementById('testimonial-photo');
+    const photoPreview = document.getElementById('photo-preview');
+    
+    if (photoInput && photoPreview) {
+        photoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        photoPreview.innerHTML = `
+                            <img src="${e.target.result}" alt="Aperçu">
+                            <button type="button" class="file-preview-remove" onclick="document.getElementById('testimonial-photo').value=''; document.getElementById('photo-preview').innerHTML=''; document.getElementById('photo-preview').classList.remove('active');">Supprimer</button>
+                        `;
+                        photoPreview.classList.add('active');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    alert('Veuillez sélectionner une image valide.');
+                    photoInput.value = '';
+                }
+            }
+        });
+    }
+
+    // ============================================
+    // Hero Carousel (Auto-play, sans boutons)
+    // ============================================
+    const heroCarousel = document.querySelector('.hero-carousel');
+    if (heroCarousel) {
+        const slides = heroCarousel.querySelectorAll('.hero-carousel-slide');
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+        
+        if (totalSlides > 1) {
+            function showNextSlide() {
+                // Masquer la slide actuelle
+                slides[currentSlide].classList.remove('active');
+                
+                // Passer à la suivante
+                currentSlide = (currentSlide + 1) % totalSlides;
+                
+                // Afficher la nouvelle slide
+                slides[currentSlide].classList.add('active');
+            }
+            
+            // Auto-play toutes les 4 secondes
+            setInterval(showNextSlide, 4000);
+        }
     }
 
     // ============================================

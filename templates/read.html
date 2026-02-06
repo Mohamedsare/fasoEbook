@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lire {{ ebook.title }} - fasoEbook{% endblock %}
+
+{% block content %}
+<section class="ebook-reader">
+    <div class="reader-header">
+        <div class="container">
+            <div class="reader-header-content">
+                <div class="reader-title">
+                    <h1>{{ ebook.title }}</h1>
+                    <span class="reader-pages">{{ ebook.pages }} pages</span>
+                </div>
+                <div class="reader-actions">
+                    <a href="{% url 'ebooks:detail' ebook.slug %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour
+                    </a>
+                    {% if ebook.is_free %}
+                        <a href="{% url 'orders:download_free' ebook.id %}" class="btn btn-primary" download>
+                            <i class="fas fa-download"></i> Télécharger
+                        </a>
+                    {% elif order %}
+                        <a href="{% url 'orders:download' order.id %}" class="btn btn-primary" download>
+                            <i class="fas fa-download"></i> Télécharger
+                        </a>
+                    {% endif %}
+                    <button class="btn btn-icon" id="fullscreen-toggle" title="Plein écran">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="reader-container" id="reader-container">
+        <div class="reader-controls">
+            <button class="reader-control-btn" id="prev-page" title="Page précédente">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="reader-page-info">
+                <span id="current-page">1</span> / <span id="total-pages">{{ ebook.pages }}</span>
+            </div>
+            <button class="reader-control-btn" id="next-page" title="Page suivante">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <div class="reader-zoom-controls">
+                <button class="reader-control-btn" id="zoom-out" title="Zoom arrière">
+                    <i class="fas fa-search-minus"></i>
+                </button>
+                <span class="zoom-level" id="zoom-level">100%</span>
+                <button class="reader-control-btn" id="zoom-in" title="Zoom avant">
+                    <i class="fas fa-search-plus"></i>
+                </button>
+                <button class="reader-control-btn" id="zoom-fit" title="Ajuster à la page">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="reader-viewer" id="reader-viewer">
+            <object 
+                id="pdf-viewer" 
+                data="{% url 'ebooks:read_pdf' ebook.slug %}#toolbar=0&navpanes=0&scrollbar=1" 
+                type="application/pdf"
+                width="100%"
+                height="100%"
+                style="border: none;">
+                <iframe 
+                    id="pdf-viewer-iframe" 
+                    src="{% url 'ebooks:read_pdf' ebook.slug %}#toolbar=0&navpanes=0&scrollbar=1" 
+                    frameborder="0"
+                    width="100%"
+                    height="100%"
+                    style="border: none;">
+                    <p>Votre navigateur ne supporte pas l'affichage de PDF. 
+                    <a href="{% url 'ebooks:read_pdf' ebook.slug %}" download>Télécharger le PDF</a></p>
+                </iframe>
+            </object>
+            <div class="reader-loading" id="reader-loading">
+                <div class="loading-spinner"></div>
+                <p>Chargement du livre...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Gestion du lecteur PDF
+document.addEventListener('DOMContentLoaded', function() {
+    const pdfViewer = document.getElementById('pdf-viewer');
+    const pdfViewerIframe = document.getElementById('pdf-viewer-iframe');
+    const container = document.getElementById('reader-container');
+    const loading = document.getElementById('reader-loading');
+    const currentPageSpan = document.getElementById('current-page');
+    const totalPagesSpan = document.getElementById('total-pages');
+    const prevBtn = document.getElementById('prev-page');
+    const nextBtn = document.getElementById('next-page');
+    const zoomInBtn = document.getElementById('zoom-in');
+    const zoomOutBtn = document.getElementById('zoom-out');
+    const zoomFitBtn = document.getElementById('zoom-fit');
+    const zoomLevelSpan = document.getElementById('zoom-level');
+    const fullscreenToggle = document.getElementById('fullscreen-toggle');
+    
+    // Déterminer quel élément utiliser (object ou iframe)
+    const viewer = pdfViewerIframe || pdfViewer;
+    const isIframe = !!pdfViewerIframe;
+    const baseUrl = "{% url 'ebooks:read_pdf' ebook.slug %}";
+    
+    let currentPage = 1;
+    const totalPages = {{ ebook.pages }};
+    let zoomLevel = 100;
+    
+    // Masquer le loader quand le PDF est chargé
+    if (isIframe && viewer) {
+        viewer.addEventListener('load', function() {
+            loading.style.display = 'none';
+        });
+    } else if (pdfViewer) {
+        pdfViewer.addEventListener('load', function() {
+            loading.style.display = 'none';
+        });
+    }
+    
+    // Fallback : masquer le loader après un délai
+    setTimeout(function() {
+        loading.style.display = 'none';
+    }, 2000);
+    
+    // Navigation entre pages
+    function goToPage(page) {
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        if (page === currentPage) return; // Ne rien faire si on est déjà sur cette page
+        
+        currentPage = page;
+        currentPageSpan.textContent = currentPage;
+        
+        // Construire la nouvelle URL avec les paramètres et un timestamp pour forcer le rechargement
+        const timestamp = new Date().getTime();
+        const newUrl = `${baseUrl}?t=${timestamp}#page=${currentPage}&toolbar=0&navpanes=0&scrollbar=1&zoom=${zoomLevel}`;
+        
+        // Afficher le loader pendant le changement de page
+        loading.style.display = 'block';
+        
+        // Fonction pour mettre à jour l'URL
+        function updateViewer() {
+            if (isIframe && viewer) {
+                // Pour iframe, on change directement src avec un timestamp pour forcer le rechargement
+                viewer.src = newUrl;
+                viewer.addEventListener('load', function() {
+                    loading.style.display = 'none';
+                }, { once: true });
+            } else if (pdfViewer) {
+                // Pour object, on change data
+                pdfViewer.data = newUrl;
+                pdfViewer.addEventListener('load', function() {
+                    loading.style.display = 'none';
+                }, { once: true });
+            }
+        }
+        
+        updateViewer();
+    }
+    
+    // S'assurer que les boutons sont bien attachés
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            goToPage(currentPage - 1);
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            goToPage(currentPage + 1);
+        });
+    }
+    
+    // Navigation au clavier
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            goToPage(currentPage - 1);
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            goToPage(currentPage + 1);
+        }
+    });
+    
+    // Zoom
+    function setZoom(level) {
+        if (level < 50) level = 50;
+        if (level > 200) level = 200;
+        if (level === zoomLevel) return; // Ne rien faire si le zoom est identique
+        
+        zoomLevel = level;
+        zoomLevelSpan.textContent = zoomLevel + '%';
+        
+        // Construire la nouvelle URL avec les paramètres et un timestamp pour forcer le rechargement
+        const timestamp = new Date().getTime();
+        const newUrl = `${baseUrl}?t=${timestamp}#page=${currentPage}&toolbar=0&navpanes=0&scrollbar=1&zoom=${zoomLevel}`;
+        
+        // Fonction pour mettre à jour l'URL
+        function updateViewer() {
+            if (isIframe && viewer) {
+                // Pour iframe, on change directement src avec un timestamp pour forcer le rechargement
+                viewer.src = newUrl;
+            } else if (pdfViewer) {
+                // Pour object, on change data
+                pdfViewer.data = newUrl;
+            }
+        }
+        
+        updateViewer();
+    }
+    
+    // S'assurer que les boutons de zoom sont bien attachés
+    if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setZoom(zoomLevel + 25);
+        });
+    }
+    
+    if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setZoom(zoomLevel - 25);
+        });
+    }
+    
+    if (zoomFitBtn) {
+        zoomFitBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setZoom(100);
+        });
+    }
+    
+    // Zoom avec la molette
+    container.addEventListener('wheel', function(e) {
+        if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            if (e.deltaY < 0) {
+                setZoom(zoomLevel + 10);
+            } else {
+                setZoom(zoomLevel - 10);
+            }
+        }
+    });
+    
+    // Mode plein écran
+    if (fullscreenToggle) {
+        fullscreenToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!document.fullscreenElement) {
+                container.requestFullscreen().catch(err => {
+                    console.error('Erreur lors du passage en plein écran:', err);
+                });
+                fullscreenToggle.innerHTML = '<i class="fas fa-compress"></i>';
+                fullscreenToggle.title = 'Quitter le plein écran';
+            } else {
+                document.exitFullscreen();
+                fullscreenToggle.innerHTML = '<i class="fas fa-expand"></i>';
+                fullscreenToggle.title = 'Plein écran';
+            }
+        });
+    }
+    
+    // Détecter la sortie du plein écran
+    document.addEventListener('fullscreenchange', function() {
+        if (!document.fullscreenElement) {
+            fullscreenToggle.innerHTML = '<i class="fas fa-expand"></i>';
+            fullscreenToggle.title = 'Plein écran';
+        }
+    });
+    
+    // Initialiser la page
+    totalPagesSpan.textContent = totalPages;
+});
+</script>
+{% endblock %}

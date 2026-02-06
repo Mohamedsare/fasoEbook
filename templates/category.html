@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} - Ebooks PDF Burkina Faso | fasoEbook{% endblock %}
+
+{% block meta_description %}Découvrez nos ebooks {{ category.name }} au Burkina Faso et en Afrique. Collection de livres numériques PDF disponibles sur fasoEbook.{% endblock %}
+
+{% block meta_keywords %}{{ category.name }}, ebook Burkina Faso, ebook Afrique, livres numériques Afrique, télécharger ebook PDF{% endblock %}
+
+{% block og_title %}{{ category.name }} - Ebooks PDF Burkina Faso{% endblock %}
+
+{% block og_description %}Collection d'ebooks {{ category.name }} au Burkina Faso et en Afrique. Livres numériques PDF disponibles.{% endblock %}
+
+{% block content %}
+<section class="category-page">
+    <div class="container">
+        <div class="category-header">
+            <h1 class="page-title">{{ category.name }}</h1>
+            {% if category.description %}
+                <p class="page-subtitle">{{ category.description }}</p>
+            {% endif %}
+        </div>
+        
+        {% if ebooks %}
+            <div class="ebooks-grid">
+                {% for ebook in ebooks %}
+                    <div class="ebook-card">
+                        <a href="{% url 'ebooks:detail' ebook.slug %}">
+                            <div class="ebook-cover">
+                                {% if ebook.cover %}
+                                    <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }} - Ebook PDF {{ category.name }} Burkina Faso">
+                                {% else %}
+                                    <div class="ebook-placeholder">📖</div>
+                                {% endif %}
+                            </div>
+                            <div class="ebook-info">
+                                <h3>{{ ebook.title }}</h3>
+                                <p class="ebook-price {% if ebook.is_free %}ebook-price-free{% endif %}">{{ ebook.get_price_display }}</p>
+                                <span class="ebook-pages">{{ ebook.pages }} pages</span>
+                            </div>
+                        </a>
+                        <div class="ebook-card-actions">
+                            {% if ebook.is_free %}
+                                <a href="{% url 'orders:download_free' ebook.id %}" class="btn-add-cart btn-download">
+                                    <i class="fas fa-download"></i> Télécharger
+                                </a>
+                            {% else %}
+                                <a href="{% url 'orders:add_to_cart' ebook.id %}" class="btn-add-cart">
+                                    <i class="fas fa-cart-plus"></i> Ajouter
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-ebooks">
+                <p>Aucun ebook disponible dans cette catégorie pour le moment.</p>
+                <a href="{% url 'ebooks:shop' %}" class="btn btn-primary">Voir tous les ebooks</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,13 +1,74 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}fasoEbook - Le savoir africain, accessible à tous{% endblock %}</title>
-    {% load static %}
+    
+    <!-- Primary Meta Tags -->
+    <title>{% block title %}fasoEbook - Ebook Burkina Faso | Livres numériques Afrique | Télécharger ebook PDF{% endblock %}</title>
+    <meta name="title" content="{% block meta_title %}fasoEbook - Ebook Burkina Faso | Livres numériques Afrique{% endblock %}">
+    <meta name="description" content="{% block meta_description %}Plateforme d'ebooks au Burkina Faso et en Afrique. Téléchargez des livres numériques PDF : informatique, business, entrepreneuriat, marketing digital, formation IT. Ebooks étudiants et professionnels.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}ebook Burkina Faso, ebook Afrique, livres numériques Afrique, télécharger ebook PDF, ebook business Afrique, ebook informatique Afrique, livres africains numériques, formation ebook IT, ebook entrepreneuriat Afrique, ebooks étudiants Burkina Faso, ebook marketing digital Afrique{% endblock %}">
+    <meta name="author" content="fasoEbook">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="French">
+    <meta name="revisit-after" content="7 days">
+    <meta name="geo.region" content="BF">
+    <meta name="geo.placename" content="Burkina Faso">
+    <meta name="geo.position" content="12.2383;-1.5616">
+    <meta name="ICBM" content="12.2383, -1.5616">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{% block og_url %}https://fasoebook.com{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}fasoEbook - Ebook Burkina Faso | Livres numériques Afrique{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Plateforme d'ebooks au Burkina Faso et en Afrique. Téléchargez des livres numériques PDF : informatique, business, entrepreneuriat, marketing digital.{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% static 'images/logo.png' %}{% endblock %}">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="fasoEbook">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{% block twitter_url %}https://fasoebook.com{% endblock %}">
+    <meta property="twitter:title" content="{% block twitter_title %}fasoEbook - Ebook Burkina Faso | Livres numériques Afrique{% endblock %}">
+    <meta property="twitter:description" content="{% block twitter_description %}Plateforme d'ebooks au Burkina Faso et en Afrique. Téléchargez des livres numériques PDF.{% endblock %}">
+    <meta property="twitter:image" content="{% block twitter_image %}{% static 'images/logo.png' %}{% endblock %}">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "fasoEbook",
+        "url": "https://fasoebook.com",
+        "logo": "{% static 'images/logo.png' %}",
+        "description": "Plateforme d'ebooks au Burkina Faso et en Afrique. Livres numériques PDF : informatique, business, entrepreneuriat, marketing digital.",
+        "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "BF",
+            "addressRegion": "Burkina Faso"
+        },
+        "sameAs": [],
+        "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "Customer Service",
+            "availableLanguage": "French"
+        }
+    }
+    </script>
+    
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
     <!-- Navigation -->
@@ -88,8 +149,10 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h3>fasoEbook</h3>
-                    <p>Le savoir africain, accessible à tous.</p>
+                    <a href="{% url 'core:home' %}" class="footer-logo">
+                        <img src="{% static 'images/logo.png' %}" alt="fasoEbook - Ebook Burkina Faso | Livres numériques Afrique" class="footer-logo-img">
+                    </a>
+                    <p>est une librairie numérique africaine dédiée aux étudiants, entrepreneurs et passionnés de lecture. Notre mission est de rendre les ebooks accessibles au Burkina Faso et dans toute l’Afrique : informatique, business, développement personnel, éducation et romans africains.</p>
                 </div>
                 <div class="footer-section">
                     <h4>Navigation</h4>
@@ -101,8 +164,8 @@
                 <div class="footer-section">
                     <h4>Support</h4>
                     <ul>
-                        <li><a href="#">Contact</a></li>
-                        <li><a href="#">FAQ</a></li>
+                        <li><a href="{% url 'core:contact' %}">Contact</a></li>
+                        <li><a href="{% url 'core:faq' %}">FAQ</a></li>
                     </ul>
                 </div>
             </div>

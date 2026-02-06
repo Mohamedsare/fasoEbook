@@ -31,7 +31,26 @@
                     </div>
                 {% else %}
                     <div class="success-warning">
-                        <p>Votre commande est en attente de paiement. Vous recevrez un email de confirmation une fois le paiement validé.</p>
+                        <div class="payment-reminder">
+                            <h3><i class="fas fa-info-circle"></i> Paiement en attente de validation</h3>
+                            <p><strong>Commande #{{ order.id }}</strong></p>
+                            <p>Montant : <strong>{{ order.get_price_display }}</strong></p>
+                            <p>Méthode : <strong>Orange Money</strong></p>
+                            <div class="payment-instructions-box">
+                                <p><strong>Instructions :</strong></p>
+                                <ol>
+                                    <li>Effectuez un transfert Orange Money au numéro <strong><a href="tel:+22664712044">+226 64 71 20 44</a></strong></li>
+                                    <li>Montant : <strong>{{ order.get_price_display }}</strong></li>
+                                    <li>Votre paiement sera vérifié manuellement sous 24h</li>
+                                    <li>Vous recevrez un email de confirmation une fois le paiement validé</li>
+                                    <li>Vous pourrez alors télécharger votre ebook depuis <a href="{% url 'orders:my_orders' %}">Mes commandes</a></li>
+                                </ol>
+                            </div>
+                        </div>
+                        <div class="success-actions">
+                            <a href="{% url 'orders:my_orders' %}" class="btn btn-primary">Voir mes commandes</a>
+                            <a href="{% url 'ebooks:shop' %}" class="btn btn-secondary">Continuer mes achats</a>
+                        </div>
                     </div>
                 {% endif %}
             {% endif %}

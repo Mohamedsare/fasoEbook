@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FAQ - Questions fréquentes - fasoEbook{% endblock %}
+
+{% block content %}
+<section class="faq">
+    <div class="container">
+        <div class="faq-content">
+            <div class="faq-header">
+                <h1 class="page-title">Questions fréquentes</h1>
+                <p class="page-subtitle">Trouvez rapidement les réponses à vos questions</p>
+            </div>
+            
+            <div class="faq-list">
+                {% for faq in faqs %}
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h3>{{ faq.question }}</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p>{{ faq.answer }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="faq-footer">
+                <p>Vous ne trouvez pas la réponse à votre question ?</p>
+                <a href="{% url 'core:contact' %}" class="btn btn-primary">Contactez-nous</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

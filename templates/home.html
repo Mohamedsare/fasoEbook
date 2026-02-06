@@ -1,62 +1,112 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Ebook Burkina Faso | Livres numériques Afrique | fasoEbook{% endblock %}
+
+{% block meta_description %}Découvrez fasoEbook, la plateforme d'ebooks au Burkina Faso et en Afrique. Téléchargez des livres numériques PDF : informatique, business, entrepreneuriat, marketing digital, formation IT. Ebooks étudiants et professionnels pour l'Afrique francophone.{% endblock %}
+
+{% block meta_keywords %}ebook Burkina Faso, ebook Afrique, livres numériques Afrique, télécharger ebook PDF, ebook business Afrique, ebook informatique Afrique, livres africains numériques, formation ebook IT, ebook entrepreneuriat Afrique, ebooks étudiants Burkina Faso, ebook marketing digital Afrique{% endblock %}
+
+{% block og_title %}Ebook Burkina Faso | Livres numériques Afrique | fasoEbook{% endblock %}
+
+{% block og_description %}Plateforme d'ebooks au Burkina Faso et en Afrique. Téléchargez des livres numériques PDF : informatique, business, entrepreneuriat, marketing digital.{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "fasoEbook",
+    "url": "https://fasoebook.com",
+    "description": "Plateforme d'ebooks au Burkina Faso et en Afrique",
+    "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://fasoebook.com/recherche/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+    }
+}
+</script>
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BookStore",
+    "name": "fasoEbook",
+    "url": "https://fasoebook.com",
+    "description": "Librairie numérique africaine spécialisée dans les ebooks : informatique, business, entrepreneuriat, marketing digital",
+    "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "BF"
+    }
+}
+</script>
+{% endblock %}
+
 {% block content %}
 <!-- Hero Section -->
 <section class="hero">
     <div class="container">
-        <div class="hero-content">
-            <h1 class="hero-title">Le savoir africain, accessible à tous.</h1>
-            <p class="hero-subtitle">Découvrez une collection unique d'ebooks écrits par et pour les Africains francophones.</p>
-            <a href="{% url 'ebooks:shop' %}" class="btn btn-primary">Explorer la boutique</a>
+        <div class="hero-wrapper">
+            <div class="hero-content">
+                <h1 class="hero-title">Ebook Burkina Faso | Livres numériques Afrique</h1>
+                <p class="hero-subtitle">Découvrez une collection unique d'ebooks PDF au Burkina Faso et en Afrique : informatique, business, entrepreneuriat, marketing digital, formation IT. Téléchargez vos livres numériques dès maintenant.</p>
+                <a href="{% url 'ebooks:shop' %}" class="btn btn-primary">Explorer les Ebooks</a>
+            </div>
+            <div class="hero-image">
+                {% if hero_images %}
+                    <div class="hero-carousel">
+                        <div class="hero-carousel-track">
+                            {% for hero_image in hero_images %}
+                                <div class="hero-carousel-slide {% if forloop.first %}active{% endif %}">
+                                    <img src="{{ hero_image.image.url }}" alt="{{ hero_image.title|default:'Ebook Burkina Faso | Livres numériques Afrique - fasoEbook' }}">
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="hero-image-placeholder">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            <path d="M9 7h6"></path>
+                            <path d="M9 11h6"></path>
+                            <path d="M9 15h4"></path>
+                        </svg>
+                    </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 </section>
 
-<!-- Avantages Section -->
-<section class="advantages">
+<!-- Categories Section -->
+<section class="categories">
     <div class="container">
-        <h2 class="section-title">Pourquoi choisir fasoEbook ?</h2>
-        <div class="advantages-grid">
-            <div class="advantage-card">
-                <div class="advantage-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                    </svg>
-                </div>
-                <h3>Contenu de qualité</h3>
-                <p>Des ebooks soigneusement sélectionnés pour enrichir vos connaissances.</p>
-            </div>
-            <div class="advantage-card">
-                <div class="advantage-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                </div>
-                <h3>Prix accessibles</h3>
-                <p>Des tarifs adaptés au marché africain, en francs CFA.</p>
-            </div>
-            <div class="advantage-card">
-                <div class="advantage-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                        <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                    </svg>
-                </div>
-                <h3>Paiement mobile</h3>
-                <p>Payez facilement avec Wave, Orange Money ou Moov Money.</p>
-            </div>
-            <div class="advantage-card">
-                <div class="advantage-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>
-                </div>
-                <h3>Téléchargement instantané</h3>
-                <p>Accédez à vos ebooks immédiatement après paiement.</p>
-            </div>
+        <h2 class="section-title">Catégories d'Ebooks Burkina Faso</h2>
+        <p class="section-subtitle">Explorez nos différentes catégories de livres numériques PDF : informatique, business, entrepreneuriat, marketing digital, formation IT pour l'Afrique</p>
+        <div class="categories-grid">
+            {% for category in categories %}
+                <a href="{% url 'ebooks:category' category.slug %}" class="category-card">
+                    <div class="category-icon">
+                        {% if category.icon %}
+                            <i class="{{ category.icon }}"></i>
+                        {% else %}
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                        {% endif %}
+                    </div>
+                    <h3>{{ category.name }}</h3>
+                    {% if category.description %}
+                        <p>{{ category.description|truncatewords:15 }}</p>
+                    {% else %}
+                        <p>Découvrez nos ebooks dans cette catégorie</p>
+                    {% endif %}
+                    <span class="category-link">Voir la catégorie <i class="fas fa-arrow-right"></i></span>
+                </a>
+            {% empty %}
+                <p class="no-categories">Aucune catégorie disponible pour le moment.</p>
+            {% endfor %}
         </div>
     </div>
 </section>
@@ -64,23 +114,35 @@
 <!-- Ebooks Populaires Section -->
 <section class="popular-ebooks">
     <div class="container">
-        <h2 class="section-title">Ebooks populaires</h2>
+        <h2 class="section-title">Ebooks Populaires Burkina Faso</h2>
         <div class="ebooks-grid">
             {% for ebook in popular_ebooks %}
                 <div class="ebook-card">
                     <a href="{% url 'ebooks:detail' ebook.slug %}">
                         <div class="ebook-cover">
                             {% if ebook.cover %}
-                                <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }}">
+                                <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }} - Ebook PDF Burkina Faso">
                             {% else %}
                                 <div class="ebook-placeholder">📖</div>
                             {% endif %}
                         </div>
                         <div class="ebook-info">
                             <h3>{{ ebook.title }}</h3>
-                            <p class="ebook-price">{{ ebook.get_price_display }}</p>
+                            <p class="ebook-price {% if ebook.is_free %}ebook-price-free{% endif %}">{{ ebook.get_price_display }}</p>
+                            <span class="ebook-pages">{{ ebook.pages }} pages</span>
                         </div>
                     </a>
+                    <div class="ebook-card-actions">
+                        {% if ebook.is_free %}
+                            <a href="{% url 'orders:download_free' ebook.id %}" class="btn-add-cart btn-download">
+                                <i class="fas fa-download"></i> Télécharger
+                            </a>
+                        {% else %}
+                            <a href="{% url 'orders:add_to_cart' ebook.id %}" class="btn-add-cart">
+                                <i class="fas fa-cart-plus"></i> Ajouter
+                            </a>
+                        {% endif %}
+                    </div>
                 </div>
             {% empty %}
                 <p class="no-ebooks">Aucun ebook disponible pour le moment.</p>
@@ -91,6 +153,273 @@
                 <a href="{% url 'ebooks:shop' %}" class="btn btn-secondary">Voir tous les ebooks</a>
             </div>
         {% endif %}
+    </div>
+</section>
+
+<!-- Témoignages Section -->
+<section class="testimonials">
+    <div class="container">
+        <h2 class="section-title">Ce que disent nos clients</h2>
+        <div class="testimonials-carousel">
+            <button class="carousel-btn carousel-prev" aria-label="Témoignage précédent">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <div class="testimonials-track">
+                <div class="testimonial-slide active">
+                    <div class="testimonial-card">
+                        <div class="testimonial-content">
+                            <div class="testimonial-stars">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                            </div>
+                            <p class="testimonial-text">"Une plateforme exceptionnelle ! J'ai trouvé des ebooks de qualité sur des sujets qui me passionnent. Le téléchargement est instantané et le paiement mobile très pratique."</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="testimonial-info">
+                                <h4>Amadou Traoré</h4>
+                                <p>Ouagadougou, Burkina Faso</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-slide">
+                    <div class="testimonial-card">
+                        <div class="testimonial-content">
+                            <div class="testimonial-stars">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                            </div>
+                            <p class="testimonial-text">"Enfin une bibliothèque numérique adaptée à notre contexte ! Les prix sont raisonnables et le contenu est vraiment pertinent pour nous, Africains francophones."</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="testimonial-info">
+                                <h4>Fatou Diallo</h4>
+                                <p>Dakar, Sénégal</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-slide">
+                    <div class="testimonial-card">
+                        <div class="testimonial-content">
+                            <div class="testimonial-stars">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                            </div>
+                            <p class="testimonial-text">"Service client réactif et ebooks de grande qualité. J'apprécie particulièrement la facilité de paiement avec Orange Money. Je recommande vivement !"</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="testimonial-avatar">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="testimonial-info">
+                                <h4>Koffi Kouassi</h4>
+                                <p>Abidjan, Côte d'Ivoire</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-btn carousel-next" aria-label="Témoignage suivant">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+            <div class="carousel-indicators">
+                <button class="carousel-indicator active" aria-label="Témoignage 1" data-slide="0"></button>
+                <button class="carousel-indicator" aria-label="Témoignage 2" data-slide="1"></button>
+                <button class="carousel-indicator" aria-label="Témoignage 3" data-slide="2"></button>
+            </div>
+        </div>
+        <div class="testimonial-cta">
+            <button class="btn btn-primary" id="open-testimonial-modal">Donner votre avis</button>
+        </div>
+    </div>
+</section>
+
+<!-- Modal pour le formulaire de témoignage -->
+<div class="modal" id="testimonial-modal">
+    <div class="modal-content">
+        <button class="modal-close" id="close-testimonial-modal" aria-label="Fermer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <h2>Partagez votre expérience</h2>
+        <p class="modal-subtitle">Votre avis nous aide à améliorer nos services</p>
+        <form method="post" action="{% url 'core:submit_testimonial' %}" class="testimonial-form" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="testimonial-name">Nom complet *</label>
+                <input type="text" name="name" id="testimonial-name" required>
+            </div>
+            <div class="form-group">
+                <label for="testimonial-location">Localisation (Ville, Pays)</label>
+                <input type="text" name="location" id="testimonial-location" placeholder="Ex: Ouagadougou, Burkina Faso">
+            </div>
+            <div class="form-group">
+                <label for="testimonial-photo">Photo (optionnel)</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" name="photo" id="testimonial-photo" accept="image/*" class="file-input">
+                    <label for="testimonial-photo" class="file-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span class="file-label-text">Choisir une photo</span>
+                    </label>
+                    <div class="file-preview" id="photo-preview"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="testimonial-rating">Note *</label>
+                <div class="rating-input">
+                    <input type="radio" name="rating" id="rating-5" value="5" checked>
+                    <label for="rating-5" class="rating-star" data-rating="5">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </label>
+                    <input type="radio" name="rating" id="rating-4" value="4">
+                    <label for="rating-4" class="rating-star" data-rating="4">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </label>
+                    <input type="radio" name="rating" id="rating-3" value="3">
+                    <label for="rating-3" class="rating-star" data-rating="3">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </label>
+                    <input type="radio" name="rating" id="rating-2" value="2">
+                    <label for="rating-2" class="rating-star" data-rating="2">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </label>
+                    <input type="radio" name="rating" id="rating-1" value="1">
+                    <label for="rating-1" class="rating-star" data-rating="1">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="testimonial-text">Votre témoignage *</label>
+                <textarea name="text" id="testimonial-text" rows="5" required placeholder="Partagez votre expérience avec fasoEbook..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-large">Envoyer mon témoignage</button>
+        </form>
+    </div>
+</div>
+
+<!-- FAQ Section -->
+<section class="home-faq">
+    <div class="container">
+        <h2 class="section-title">Questions fréquentes</h2>
+        <p class="section-subtitle">Trouvez rapidement les réponses à vos questions</p>
+        <div class="faq-list">
+            {% for faq in faqs %}
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>{{ faq.question }}</h3>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="faq-icon">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                    <div class="faq-answer">
+                        <p>{{ faq.answer }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="faq-cta">
+            <a href="{% url 'core:faq' %}" class="btn btn-secondary">Voir toutes les questions</a>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter Section -->
+<section class="newsletter">
+    <div class="container">
+        <div class="newsletter-content">
+            <h2 class="newsletter-title">Restez Informé</h2>
+            <p class="newsletter-subtitle">Abonnez-vous à notre newsletter et soyez informé dès qu'un nouveau livre est publié</p>
+            <form method="post" action="{% url 'core:subscribe_newsletter' %}" class="newsletter-form">
+                {% csrf_token %}
+                <div class="newsletter-input-group">
+                    <input 
+                        type="email" 
+                        name="email" 
+                        id="newsletter-email" 
+                        placeholder="Votre adresse email" 
+                        required
+                        class="newsletter-input"
+                    >
+                    <button type="submit" class="btn btn-primary newsletter-btn">S'abonner</button>
+                </div>
+            </form>
+        </div>
     </div>
 </section>
 {% endblock %}

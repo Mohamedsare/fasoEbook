@@ -1,7 +1,44 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ ebook.title }} - fasoEbook{% endblock %}
+{% block title %}{{ ebook.title }} - Ebook PDF Burkina Faso | fasoEbook{% endblock %}
+
+{% block meta_description %}{{ ebook.description|truncatewords:30 }} - Téléchargez cet ebook PDF au Burkina Faso et en Afrique. Livre numérique disponible sur fasoEbook.{% endblock %}
+
+{% block meta_keywords %}{{ ebook.title }}, ebook PDF, livre numérique Afrique, télécharger ebook Burkina Faso{% if ebook.category %}, {{ ebook.category.name }}{% endif %}{% endblock %}
+
+{% block og_title %}{{ ebook.title }} - Ebook PDF Burkina Faso{% endblock %}
+
+{% block og_description %}{{ ebook.description|truncatewords:25 }} - Disponible sur fasoEbook{% endblock %}
+
+{% block og_image %}{% if ebook.cover %}{{ ebook.cover.url }}{% else %}{% static 'images/logo.png' %}{% endif %}{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Book",
+    "name": "{{ ebook.title }}",
+    "description": "{{ ebook.description|truncatewords:50 }}",
+    "author": {
+        "@type": "Organization",
+        "name": "fasoEbook"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "fasoEbook"
+    },
+    "bookFormat": "EBook",
+    "numberOfPages": {{ ebook.pages }},
+    "offers": {
+        "@type": "Offer",
+        "price": "{{ ebook.price }}",
+        "priceCurrency": "XOF",
+        "availability": "https://schema.org/InStock"
+    }
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <section class="ebook-detail">
@@ -9,7 +46,7 @@
         <div class="ebook-detail-content">
             <div class="ebook-detail-cover">
                 {% if ebook.cover %}
-                    <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }}">
+                    <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }} - Ebook PDF Burkina Faso | Livre numérique Afrique">
                 {% else %}
                     <div class="ebook-placeholder-large">📖</div>
                 {% endif %}
@@ -20,20 +57,36 @@
                     <span class="ebook-pages">{{ ebook.pages }} pages</span>
                     <span class="ebook-format">PDF</span>
                 </div>
-                <div class="ebook-price-large">{{ ebook.get_price_display }}</div>
+                <div class="ebook-price-large {% if ebook.is_free %}ebook-price-free{% endif %}">{{ ebook.get_price_display }}</div>
                 <div class="ebook-description">
                     <h3>Description</h3>
                     <p>{{ ebook.description|linebreaks }}</p>
                 </div>
                 <div class="ebook-actions">
-                    <a href="{% url 'orders:add_to_cart' ebook.id %}" class="btn btn-primary btn-large add-to-cart-btn">
-                        <i class="fas fa-shopping-cart"></i> Ajouter au panier
-                    </a>
-                    {% if user.is_authenticated %}
-                        <form method="post" action="{% url 'orders:checkout' ebook.slug %}" style="display: inline-block; margin-left: 1rem;">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-secondary btn-large">Acheter maintenant</button>
-                        </form>
+                    {% if ebook.price == 0 %}
+                        {# Ebook gratuit : afficher le bouton Lire et Télécharger #}
+                        <a href="{% url 'ebooks:read' ebook.slug %}" class="btn btn-primary btn-large btn-read">
+                            <i class="fas fa-book-open"></i> Lire
+                        </a>
+                        <a href="{% url 'orders:download_free' ebook.id %}" class="btn btn-secondary btn-large add-to-cart-btn">
+                            <i class="fas fa-download"></i> Télécharger gratuitement
+                        </a>
+                    {% else %}
+                        {# Ebook payant : afficher le bouton Lire SEULEMENT si can_read est True #}
+                        {% if can_read %}
+                            <a href="{% url 'ebooks:read' ebook.slug %}" class="btn btn-primary btn-large btn-read">
+                                <i class="fas fa-book-open"></i> Lire
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'orders:add_to_cart' ebook.id %}" class="btn btn-primary btn-large add-to-cart-btn">
+                            <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                        </a>
+                        {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'orders:checkout' ebook.slug %}" class="ebook-checkout-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-large">Acheter maintenant</button>
+                            </form>
+                        {% endif %}
                     {% endif %}
                 </div>
             </div>

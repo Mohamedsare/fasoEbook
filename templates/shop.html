@@ -1,16 +1,24 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Boutique - fasoEbook{% endblock %}
+{% block title %}Boutique Ebooks Burkina Faso | Télécharger Livres Numériques Afrique - fasoEbook{% endblock %}
+
+{% block meta_description %}Explorez notre boutique d'ebooks au Burkina Faso et en Afrique. Collection complète de livres numériques PDF : informatique, business, entrepreneuriat, marketing digital, formation IT. Ebooks étudiants et professionnels.{% endblock %}
+
+{% block meta_keywords %}ebook Burkina Faso, ebook Afrique, livres numériques Afrique, télécharger ebook PDF, ebook business Afrique, ebook informatique Afrique, livres africains numériques{% endblock %}
+
+{% block og_title %}Boutique Ebooks Burkina Faso | Livres Numériques Afrique{% endblock %}
+
+{% block og_description %}Collection complète d'ebooks au Burkina Faso et en Afrique. Téléchargez des livres numériques PDF : informatique, business, entrepreneuriat.{% endblock %}
 
 {% block content %}
 <section class="shop-header">
     <div class="container">
-        <h1 class="page-title">Notre boutique</h1>
+        <h1 class="page-title">Boutique Ebooks Burkina Faso</h1>
         {% if query %}
-            <p class="page-subtitle">Résultats de recherche pour "{{ query }}"</p>
+            <p class="page-subtitle">Résultats de recherche pour "{{ query }}" - Ebooks PDF Afrique</p>
         {% else %}
-            <p class="page-subtitle">Découvrez notre collection complète d'ebooks</p>
+            <p class="page-subtitle">Découvrez notre collection complète d'ebooks PDF au Burkina Faso et en Afrique : informatique, business, entrepreneuriat, marketing digital, formation IT</p>
         {% endif %}
     </div>
 </section>
@@ -24,21 +32,27 @@
                         <a href="{% url 'ebooks:detail' ebook.slug %}">
                             <div class="ebook-cover">
                                 {% if ebook.cover %}
-                                    <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }}">
+                                    <img src="{{ ebook.cover.url }}" alt="{{ ebook.title }} - Ebook PDF Burkina Faso">
                                 {% else %}
                                     <div class="ebook-placeholder">📖</div>
                                 {% endif %}
                             </div>
                             <div class="ebook-info">
                                 <h3>{{ ebook.title }}</h3>
-                                <p class="ebook-price">{{ ebook.get_price_display }}</p>
+                                <p class="ebook-price {% if ebook.is_free %}ebook-price-free{% endif %}">{{ ebook.get_price_display }}</p>
                                 <span class="ebook-pages">{{ ebook.pages }} pages</span>
                             </div>
                         </a>
                         <div class="ebook-card-actions">
-                            <a href="{% url 'orders:add_to_cart' ebook.id %}" class="btn-add-cart">
-                                <i class="fas fa-cart-plus"></i> Ajouter
-                            </a>
+                            {% if ebook.is_free %}
+                                <a href="{% url 'orders:download_free' ebook.id %}" class="btn-add-cart btn-download">
+                                    <i class="fas fa-download"></i> Télécharger
+                                </a>
+                            {% else %}
+                                <a href="{% url 'orders:add_to_cart' ebook.id %}" class="btn-add-cart">
+                                    <i class="fas fa-cart-plus"></i> Ajouter
+                                </a>
+                            {% endif %}
                         </div>
                     </div>
                 {% endfor %}

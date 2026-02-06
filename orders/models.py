@@ -46,4 +46,6 @@ class Order(models.Model):
     
     def get_price_display(self):
         """Retourne le prix formaté avec le symbole CFA."""
+        if self.price == 0:
+            return "Gratuit"
         return f"{self.price:,} CFA"

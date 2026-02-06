@@ -24,16 +24,16 @@ def checkout(request, slug):
             messages.error(request, 'Veuillez sélectionner un moyen de paiement.')
             return render(request, 'checkout.html', {'ebook': ebook})
         
-        # Créer la commande
+        # Créer la commande (non payée par défaut, l'admin validera manuellement)
         order = Order.objects.create(
             user=request.user,
             ebook=ebook,
             price=ebook.price,
             payment_method=payment_method,
-            is_paid=True  # En développement, on simule le paiement
+            is_paid=False  # Le paiement sera validé manuellement par l'admin
         )
         
-        messages.success(request, 'Commande créée avec succès !')
+        messages.success(request, 'Commande créée ! Veuillez effectuer le paiement sur Orange Money.')
         return redirect('orders:success', order_id=order.id)
     
     context = {
@@ -84,6 +84,38 @@ def download(request, order_id):
         content_type='application/pdf'
     )
     response['Content-Disposition'] = f'attachment; filename="{order.ebook.slug}.pdf"'
+    return response
+
+
+def download_free(request, ebook_id):
+    """
+    Vue de téléchargement pour les ebooks gratuits.
+    Permet le téléchargement direct sans authentification ni commande.
+    """
+    ebook = get_object_or_404(Ebook, id=ebook_id)
+    
+    # Vérifier que l'ebook est bien gratuit
+    if not ebook.is_free():
+        messages.error(request, 'Cet ebook n\'est pas gratuit.')
+        return redirect('ebooks:detail', slug=ebook.slug)
+    
+    # Vérifier que le fichier existe
+    if not ebook.file:
+        messages.error(request, 'Le fichier de cet ebook n\'est pas disponible.')
+        return redirect('ebooks:detail', slug=ebook.slug)
+    
+    file_path = ebook.file.path
+    if not os.path.exists(file_path):
+        messages.error(request, 'Le fichier de cet ebook est introuvable.')
+        return redirect('ebooks:detail', slug=ebook.slug)
+    
+    # Retourner le fichier en téléchargement
+    file_handle = open(file_path, 'rb')
+    response = FileResponse(
+        file_handle,
+        content_type='application/pdf'
+    )
+    response['Content-Disposition'] = f'attachment; filename="{ebook.slug}.pdf"'
     return response
 
 
@@ -220,7 +252,7 @@ def checkout_cart(request):
             messages.error(request, 'Veuillez sélectionner un moyen de paiement.')
             return redirect('orders:checkout_cart')
         
-        # Créer une commande pour chaque ebook du panier
+        # Créer une commande pour chaque ebook du panier (non payées par défaut)
         orders_created = []
         for slug, item in cart.items():
             try:
@@ -230,7 +262,7 @@ def checkout_cart(request):
                     ebook=ebook,
                     price=item['price'],
                     payment_method=payment_method,
-                    is_paid=True  # En développement, on simule le paiement
+                    is_paid=False  # Le paiement sera validé manuellement par l'admin
                 )
                 orders_created.append(order)
             except Ebook.DoesNotExist:

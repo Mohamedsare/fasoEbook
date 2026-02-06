@@ -12,5 +12,6 @@ urlpatterns = [
     path('checkout-panier/', views.checkout_cart, name='checkout_cart'),
     path('success/<int:order_id>/', views.success, name='success'),
     path('download/<int:order_id>/', views.download, name='download'),
+    path('telecharger-gratuit/<int:ebook_id>/', views.download_free, name='download_free'),
     path('mes-commandes/', views.my_orders, name='my_orders'),
 ]
